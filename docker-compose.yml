@@ -1,0 +1,16 @@
+services:
+  prefabricados:
+    build: .
+    image: prefabricados:latest
+    container_name: prefabricados
+    restart: unless-stopped
+    ports:
+      - "8080:8080"        # cambia el primer número si el 8080 ya está ocupado
+    volumes:
+      - ./datos:/data      # aquí quedan tus proyectos, precios y respaldos
+      # - /Volumes/DiscoExterno/respaldos:/respaldos   # opcional: copia diaria a otro disco
+    environment:
+      - TZ=America/Managua
+      - AUTH=on            # pon AUTH=off si no quieres usuario y contraseña
+      - RESPALDOS_DIAS=14  # cuántos respaldos diarios guardar
+      # - BACKUP_DIR=/respaldos

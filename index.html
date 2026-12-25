@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefabricados · Diseñador de casas con losetas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2'%3E%3Cpath d='M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<script>try { document.documentElement.dataset.tema = localStorage.getItem('prefabricado.tema') || 'claro'; } catch {}</script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<header class="barra">
+  <div class="marca"><i data-i="casa" data-t="20"></i><span>Prefabricados</span></div>
+  <input id="nombre" class="nombre" value="Mi casa" aria-label="Nombre del proyecto" spellcheck="false">
+  <label class="sel-sistema" title="Sistema de construcción. Al cambiarlo cambian los planos, el presupuesto, el 3D y la lista de compras."><span>Sistema</span><select id="selSistema" data-sel-sistema aria-label="Sistema de construcción"><option value="loseta">Columnas y losetas</option><option value="bloque">Bloque confinado</option><option value="colado">Concreto colado</option></select></label>
+  <nav class="pestanas" role="tablist">
+    <button data-vista="plano" class="activa"><i data-i="regla" data-t="16"></i>Plano</button>
+    <button data-vista="v3d"><i data-i="cubo" data-t="16"></i>3D</button>
+    <button data-vista="planos"><i data-i="planos" data-t="16"></i>Planos</button>
+    <button data-vista="costos"><i data-i="calculadora" data-t="16"></i>Presupuesto</button>
+    <button data-vista="obra"><i data-i="obra" data-t="16"></i>Obra</button>
+    <button data-vista="revision"><i data-i="check" data-t="16"></i>Revisión<span class="insignia" id="insRevision"></span></button>
+    <button data-vista="piezas"><i data-i="piezas" data-t="16"></i>Piezas</button>
+  </nav>
+  <div class="derecha">
+    <span id="estadoGuardado" class="estado"></span>
+    <button id="btnProyectos" class="btn-icono" title="Mis proyectos"><i data-i="proyectos"></i><span>Proyectos</span></button>
+    <div class="menu">
+      <button id="btnExportar" class="btn-primario" title="Exportar"><i data-i="exportar"></i><span>Exportar</span><i data-i="abajo" data-t="14"></i></button>
+      <div id="menuExportar" class="desplegable" hidden>
+        <button data-accion="pdf"><i data-i="pdf"></i>Juego de planos completo (PDF)</button>
+        <button data-accion="cotizacion"><i data-i="cotizacion"></i>Cotización para cliente (PDF)</button>
+        <button data-accion="dxf"><i data-i="cad"></i>Planos para AutoCAD (.dxf)</button>
+        <button data-accion="ifc"><i data-i="bim"></i>Modelo BIM para Revit (.ifc)</button>
+        <button data-accion="csv"><i data-i="csv"></i>Presupuesto para Excel (.csv)</button>
+        <button data-accion="captura"><i data-i="camara"></i>Imagen 3D (.png)</button>
+        <hr>
+        <button data-accion="versiones"><i data-i="historial"></i>Versiones del proyecto…</button>
+        <button data-accion="guardar"><i data-i="guardar"></i>Copia del proyecto (.json)</button>
+        <button data-accion="abrir"><i data-i="proyectos"></i>Importar proyecto (.json)…</button>
+      </div>
+    </div>
+    <button class="btn-icono solo" data-accion="config" title="Medidas, costos y empresa"><i data-i="ajustes"></i></button>
+    <button class="btn-icono solo" id="btnTema" title="Modo claro / oscuro"><i data-i="luna"></i></button>
+    <button class="btn-icono solo" data-accion="atajos" title="Atajos de teclado"><i data-i="teclado"></i></button>
+    <div class="menu">
+      <button class="btn-icono solo" id="btnUsuario" title="Usuario y respaldos"><i data-i="usuario"></i></button>
+      <div id="menuUsuario" class="desplegable derecha-d" hidden>
+        <div class="quien" id="quienSoy"></div>
+        <button data-accion="miClave" data-solo-auth><i data-i="ajustes"></i>Cambiar mi contraseña</button>
+        <button data-accion="usuarios" data-solo-admin data-solo-auth><i data-i="usuario"></i>Usuarios…</button>
+        <hr>
+        <button data-accion="exportarTodo"><i data-i="guardar"></i>Descargar respaldo de todo</button>
+        <button data-accion="importarTodo" data-solo-admin><i data-i="subir"></i>Restaurar un respaldo…</button>
+        <button data-accion="respaldarAhora" data-solo-admin data-solo-servidor><i data-i="historial"></i>Respaldar ahora en el servidor</button>
+        <hr data-solo-auth>
+        <button data-accion="salir" data-solo-auth><i data-i="salir"></i>Salir</button>
+      </div>
+    </div>
+    <input type="file" id="archivo" accept=".json,application/json" hidden>
+    <input type="file" id="archivoRespaldo" accept=".json,application/json" hidden>
+    <input type="file" id="archivoPrecios" accept=".csv,text/csv,text/plain" hidden>
+  </div>
+</header>
+
+<main>
+  <!-- ================= PLANO ================= -->
+  <section id="vista-plano" class="vista activa">
+    <div class="herramientas" id="herramientas">
+      <button data-h="seleccionar" class="activa" title="Seleccionar y mover (S)"><i data-i="seleccionar"></i></button>
+      <span class="sep"></span>
+      <button data-h="muro" title="Muro (M) — escribe el largo y Enter"><i data-i="muro"></i></button>
+      <button data-h="rect" title="Cuarto de 4 muros (R)"><i data-i="rect"></i></button>
+      <button data-h="puerta" title="Puerta (P)"><i data-i="puerta"></i></button>
+      <button data-h="ventana" title="Ventana (V)"><i data-i="ventana"></i></button>
+      <button data-h="vano" title="Vano sin pared (A)"><i data-i="vano"></i></button>
+      <span class="sep"></span>
+      <button data-h="ambiente" title="Nombre de cuarto (N)"><i data-i="nombre"></i></button>
+      <button data-h="mueble" title="Muebles (U)"><i data-i="mueble"></i></button>
+      <button data-h="terraza" title="Terraza o porche con techo (T)"><i data-i="terraza"></i></button>
+      <button data-h="lote" title="Terreno / lote (L)"><i data-i="lote"></i></button>
+      <button data-h="cota" title="Cota manual (C)"><i data-i="cotaLibre"></i></button>
+      <button data-h="texto" title="Texto o nota (X)"><i data-i="texto"></i></button>
+      <button data-h="punto" title="Punto eléctrico o sanitario (E)"><i data-i="rayo"></i></button>
+      <span class="sep"></span>
+      <button data-h="borrar" title="Borrar (B)"><i data-i="borrar"></i></button>
+      <button data-h="mover" title="Mover la vista (H o barra espaciadora)"><i data-i="mover"></i></button>
+    </div>
+
+    <div class="lienzo-zona" id="lienzoZona">
+      <div class="opciones">
+        <div class="op-herr" id="opHerramienta"></div>
+        <div class="op-der">
+          <div class="segmento" id="modoPlano">
+            <button data-modo="arq" class="activa" title="Vista de arquitectura">Arquitectónico</button>
+            <button data-modo="piezas" title="Colores por medida de loseta">Piezas</button>
+          </div>
+          <button class="btn-op" id="btnCotas" title="Mostrar medidas de cada loseta"><i data-i="regla" data-t="16"></i></button>
+          <button class="btn-op on" id="btnInst" title="Ver y editar instalaciones eléctricas y sanitarias"><i data-i="rayo" data-t="16"></i></button>
+          <button class="btn-op" id="btnDividir" title="Ver 2D y 3D juntos"><i data-i="dividir" data-t="16"></i></button>
+          <span class="sep-h"></span>
+          <button class="btn-op" id="deshacer" title="Deshacer (⌘Z)"><i data-i="deshacer" data-t="16"></i></button>
+          <button class="btn-op" id="rehacer" title="Rehacer (⌘⇧Z)"><i data-i="rehacer" data-t="16"></i></button>
+          <span class="sep-h"></span>
+          <button class="btn-op" id="zoomMenos" title="Alejar"><i data-i="zoomMenos" data-t="16"></i></button>
+          <button class="btn-op" id="zoomMas" title="Acercar"><i data-i="zoomMas" data-t="16"></i></button>
+          <button class="btn-op" id="ajustar" title="Ver todo (F)"><i data-i="ajustar" data-t="16"></i></button>
+        </div>
+      </div>
+      <div class="lienzos">
+        <div class="lienzo-wrap">
+          <svg id="lienzo" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="ayuda" class="ayuda"></div>
+          <div id="coordenadas" class="coords"></div>
+        </div>
+        <div class="tres-mini" id="tresMini" hidden></div>
+      </div>
+    </div>
+
+    <aside class="lateral">
+      <details open><summary>Propiedades</summary><div id="propiedades"></div></details>
+      <details open><summary>Resumen</summary><div id="resumen"></div></details>
+      <details open><summary>Avisos</summary><button class="btn-primario" id="btnAlinear" hidden style="margin:0 0 8px">Acomodar a las losetas</button>
+        <button class="btn-primario" id="btnMinimos" hidden>Ampliar cuartos al mínimo</button>
+        <button class="btn-primario" id="btnEquipar" hidden>Equipar baños, cocina y lavado</button><ul id="avisos" class="avisos"></ul></details>
+      <details><summary>Losetas</summary><ul class="leyenda" id="leyenda"></ul></details>
+    </aside>
+  </section>
+
+  <!-- ================= 3D ================= -->
+  <section id="vista-v3d" class="vista">
+    <div id="tres" class="tres"></div>
+    <div class="barra3d">
+      <div class="segmento" id="modo3d">
+        <button data-modo="real" class="activa">Realista</button>
+        <button data-modo="piezas">Piezas</button>
+      </div>
+      <button class="btn-op" data-3d="techo"><i data-i="ojo" data-t="16"></i>Techo</button>
+      <button class="btn-op" data-3d="muebles"><i data-i="mueble" data-t="16"></i>Muebles</button>
+      <button class="btn-op" data-3d="recorrido"><i data-i="pasos" data-t="16"></i>Recorrido</button>
+      <button class="btn-op" data-accion="captura"><i data-i="camara" data-t="16"></i>Captura</button>
+    </div>
+    <div class="nota3d" id="nota3d">Arrastra para girar · rueda para acercar · clic derecho para desplazar</div>
+  </section>
+
+  <section id="vista-planos" class="vista">
+    <div class="planos">
+      <div class="lista-hojas" id="listaHojas"></div>
+      <div class="hoja-svg" id="hojaSvg"></div>
+    </div>
+  </section>
+
+  <section id="vista-costos" class="vista"><div class="pagina" id="costos"></div></section>
+  <section id="vista-obra" class="vista"><div class="pagina" id="obra"></div></section>
+  <section id="vista-piezas" class="vista"><div class="pagina" id="piezas"></div></section>
+  <section id="vista-revision" class="vista"><div class="pagina" id="revision"></div></section>
+</main>
+
+<!-- ================= DIÁLOGOS ================= -->
+<dialog id="dlgConfig">
+  <form method="dialog" class="dlg ancho">
+    <h3>Ajustes del proyecto</h3>
+    <div class="tabs-dlg">
+      <fieldset><legend>Sistema y paredes</legend>
+        <label>Sistema de construcción<select name="sistema"><option value="loseta">Columnas y losetas</option><option value="bloque">Bloque confinado</option><option value="colado">Concreto colado</option></select></label>
+        <p class="nota" data-solo="loseta">El grueso de la loseta <b>no viene en la ficha</b> de Concretera Total: confírmalo con ellos.</p>
+        <label data-solo="loseta">Alto de cada loseta (m)<input name="altoLoseta" type="number" step="0.01" min="0.1"></label>
+        <label data-solo="loseta">Grueso de la loseta (m)<input name="gruesoLoseta" type="number" step="0.01" min="0.02"></label>
+        <label>Alto de la pared<select name="altoMuro"><option value="2.5">2.50 m</option><option value="3">3.00 m (más fresca)</option><option value="2">2.00 m (solo bodegas)</option></select></label>
+        <label data-solo="loseta">Columnas<select name="columnaAuto"><option value="1">Automático (3.30 o 3.80 m según la pared)</option><option value="0">Escoger el largo</option></select></label>
+        <label data-solo="loseta">Largo de columna si lo escoges<select name="largoColumna"><option value="3.3">3.30 m</option><option value="3.8">3.80 m</option></select></label>
+        <label>Alto de puertas (m)<input name="altoPuerta" type="number" step="0.05"></label>
+        <label>Ventana desde (m del piso)<input name="antepecho" type="number" step="0.05"></label>
+        <label>Ventana hasta (m del piso)<input name="altoVentana" type="number" step="0.05"></label>
+      </fieldset>
+      <fieldset><legend>Techo</legend>
+        <label>Tipo de techo<select name="techoTipo"><option value="dos aguas">Dos aguas</option><option value="cuatro aguas">Cuatro aguas (sin culatas, mejor contra viento)</option><option value="una agua">Una agua</option></select></label>
+        <label data-solo="loseta">Solera (viga corona)<select name="solera"><option value="metalica">Perfil C 6"×2" chapa 14 soldado</option><option value="concreto">Concreto 15×15 cm, 4 Ø3/8"</option></select></label>
+        <label>Aislante térmico bajo el zinc<select name="aislante"><option value="1">Sí (recomendado)</option><option value="0">No</option></select></label>
+        <label>Canales y bajantes de lluvia<select name="canales"><option value="1">Sí</option><option value="0">No</option></select></label>
+        <label>Pendiente (%)<input name="pendiente" type="number" step="1" min="10" max="60"></label>
+        <label>Alero (m)<input name="alero" type="number" step="0.05" min="0"></label>
+        <label>Separación de perlines (m)<input name="sepPerlin" type="number" step="0.05" min="0.5"></label>
+      </fieldset>
+      <fieldset><legend>Fundaciones y piso</legend>
+        <label data-solo="loseta">Fundación<select name="fundacion"><option value="corrido">Cimiento corrido 40×30 cm (sistema estándar)</option><option value="zapatas">Zapatas aisladas + viga de amarre</option></select></label>
+        <label>Zapata de postes y zapatas aisladas (m)<input name="zapata" type="number" step="0.05" min="0.4"></label>
+        <label>Alto de zapata (m)<input name="zapataAlto" type="number" step="0.05" min="0.15"></label>
+        <label>Acera perimetral de 0.80 m<select name="acera"><option value="1">Sí (protege la fundación)</option><option value="0">No</option></select></label>
+        <label>Piso de concreto (m)<input name="pisoEspesor" type="number" step="0.005" min="0.05"></label>
+        <label>Piso con cerámica<select name="ceramica"><option value="1">Sí</option><option value="0">No</option></select></label>
+      </fieldset>
+      <fieldset><legend>Costos</legend>
+        <label>Tipo de cambio (C$ por US$)<input name="tipoCambio" type="number" step="0.01"></label>
+        <label>Imprevistos (%)<input name="imprevistos" type="number" step="1"></label>
+        <label>Utilidad del constructor (%)<input name="utilidad" type="number" step="1" min="0" title="0 si es tu propia casa; 10 a 15 % si cotizas a un cliente"></label>
+        <label>Herramientas y equipo<select name="equipo"><option value="1">Incluir</option><option value="0">No</option></select></label>
+        <label>Permiso y firma de planos<select name="permisos"><option value="1">Incluir</option><option value="0">No</option></select></label>
+        <label>Estudio de suelo y topografía<select name="estudioSuelo"><option value="1">Incluir</option><option value="0">No</option></select></label>
+        <label>Conexiones de agua y luz<select name="acometidas"><option value="1">Incluir</option><option value="0">No (ya existen)</option></select></label>
+      </fieldset>
+      <fieldset><legend>Partidas opcionales</legend>
+        <label>Cielo falso<select name="cielo"><option value="no">No</option><option value="pvc">PVC</option><option value="gypsum">Gypsum</option></select></label>
+        <label>Repello y fino en paredes<select name="repello"><option value="0">No</option><option value="1">Sí</option></select></label>
+        <label data-solo="loseta">Subir el techo con recuadro metálico<select name="realce"><option value="0">No</option><option value="0.3">+0.30 m</option><option value="0.6">+0.60 m</option></select></label>
+        <label>Verjas en ventanas<select name="verjas"><option value="1">Sí</option><option value="0">No</option></select></label>
+        <label>Mueble de cocina<select name="muebleCocina"><option value="1">Sí</option><option value="0">No</option></select></label>
+        <label>Reserva de agua<select name="agua"><option value="tanque">Tanque elevado 1100 L</option><option value="cisterna">Cisterna + bomba + tanque</option><option value="no">No</option></select></label>
+        <label>Papel de los planos (PDF)<select name="papel"><option value="carta">Carta (revisar)</option><option value="tabloide">Tabloide 11×17"</option><option value="archd">24×36" para permiso</option></select></label>
+        <label>El frente de la casa mira al<select name="frente"><option value="S">Sur</option><option value="N">Norte</option><option value="E">Este</option><option value="O">Oeste</option></select></label>
+        <label>Fosa séptica<select name="fosa"><option value="0">No (hay alcantarillado)</option><option value="1">Sí</option></select></label>
+        <label>Muro perimetral de losetas<select name="muroPerimetral"><option value="0">No</option><option value="1">Sí (usa el lote)</option></select></label>
+        <label>Alto del muro perimetral (m)<input name="altoPerimetral" type="number" step="0.5" min="1"></label>
+        <label>Ancho del portón (m)<input name="portonAncho" type="number" step="0.25" min="1"></label>
+        <label>Baranda en terrazas<select name="baranda"><option value="0">No</option><option value="1">Sí</option></select></label>
+      </fieldset>
+      <fieldset><legend>Obra</legend>
+        <label>Fecha de inicio<input name="fechaInicio" type="date"></label>
+        <label>Trabajadores en la cuadrilla<input name="cuadrilla" type="number" step="1" min="2" max="20"></label>
+        <label>Cliente<input name="cliente" type="text"></label>
+        <label>Dirección de la obra<input name="direccion" type="text"></label>
+      </fieldset>
+    </div>
+    <p class="nota">Los datos de tu empresa (logo, teléfono) se configuran en <b>Empresa</b> y sirven para todos los proyectos.</p>
+    <menu><button type="button" data-accion="empresa">Empresa…</button><span style="flex:1"></span><button value="cancelar">Cancelar</button><button value="ok" class="btn-primario">Guardar</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlgEmpresa">
+  <form method="dialog" class="dlg">
+    <h3>Datos de tu empresa</h3>
+    <p class="nota">Aparecen en la cotización y en los planos.</p>
+    <label>Nombre<input name="nombre" type="text" placeholder="Construcciones Hernández"></label>
+    <label>Teléfono / WhatsApp<input name="telefono" type="text"></label>
+    <label>Correo<input name="correo" type="email"></label>
+    <label>Dirección<input name="direccion" type="text"></label>
+    <label>Validez de la cotización (días)<input name="validez" type="number" min="1" value="15"></label>
+    <label>Logo<input name="logo" type="file" accept="image/png,image/jpeg"></label>
+    <div id="logoVista" class="logo-vista"></div>
+    <menu><button value="cancelar">Cancelar</button><button value="ok" class="btn-primario">Guardar</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlgProyectos">
+  <div class="dlg proyectos">
+    <div class="dlg-cab"><h3>Mis proyectos <small id="dondeGuarda"></small></h3><button class="btn-icono solo" data-cerrar><i data-i="cerrar"></i></button></div>
+    <h4>Recientes</h4>
+    <div class="galeria" id="listaProyectos"></div>
+    <h4>Catálogo de modelos</h4>
+    <div class="filtros" id="filtrosCatalogo"></div>
+    <div class="galeria modelos" id="galeriaPlantillas"></div>
+    <h4>Empezar de otra forma</h4>
+    <div class="galeria" id="empezarNuevo"></div>
+  </div>
+</dialog>
+
+<div id="pantallaEntrar" hidden>
+  <form class="caja-entrar" id="formEntrar">
+    <div class="marca-entrar"><i data-i="casa" data-t="28"></i><b>Prefabricados</b></div>
+    <h2 id="tituloEntrar">Entrar</h2>
+    <p class="sub" id="subEntrar">Escribe tu usuario y contraseña.</p>
+    <label id="campoNombre" hidden>Tu nombre<input name="nombre" autocomplete="name"></label>
+    <label>Usuario<input name="usuario" autocomplete="username" required pattern="[a-zA-Z0-9._\-]{3,32}"></label>
+    <label>Contraseña<input name="clave" type="password" autocomplete="current-password" required minlength="6"></label>
+    <p class="error-entrar" id="errorEntrar"></p>
+    <button class="btn-primario grande" id="btnEntrar">Entrar</button>
+  </form>
+</div>
+
+<dialog id="dlgVersiones">
+  <div class="dlg ancho">
+    <div class="dlg-cab"><h3>Versiones del proyecto</h3><button class="btn-icono solo" data-cerrar><i data-i="cerrar"></i></button></div>
+    <p class="sub">Guarda una versión antes de un cambio grande (por ejemplo «Propuesta 1 al cliente»). El servidor además guarda una copia automática cada hora que trabajas.</p>
+    <form id="formVersion" class="fila-form"><input name="nombre" placeholder="Nombre de la versión" required><button class="btn-primario"><i data-i="guardar" data-t="15"></i>Guardar versión</button></form>
+    <div id="listaVersiones"></div>
+  </div>
+</dialog>
+
+<dialog id="dlgUsuarios">
+  <div class="dlg ancho">
+    <div class="dlg-cab"><h3>Usuarios</h3><button class="btn-icono solo" data-cerrar><i data-i="cerrar"></i></button></div>
+    <div id="listaUsuarios"></div>
+    <h4>Agregar usuario</h4>
+    <form id="formUsuario" class="fila-form">
+      <input name="nombre" placeholder="Nombre" required><input name="usuario" placeholder="Usuario" required pattern="[a-zA-Z0-9._\-]{3,32}"><input name="clave" type="password" placeholder="Contraseña (6+)" minlength="6" required>
+      <select name="rol"><option value="usuario">Usuario</option><option value="admin">Administrador</option></select>
+      <button class="btn-primario"><i data-i="mas" data-t="15"></i>Agregar</button>
+    </form>
+    <p class="nota">Los administradores pueden manejar usuarios y restaurar respaldos. Todos pueden ver y editar los proyectos.</p>
+  </div>
+</dialog>
+
+<dialog id="dlgHistorial">
+  <div class="dlg ancho">
+    <div class="dlg-cab"><h3>Historial de precios</h3><button class="btn-icono solo" data-cerrar><i data-i="cerrar"></i></button></div>
+    <div id="listaHistorial"></div>
+  </div>
+</dialog>
+
+<dialog id="dlgComparar">
+  <div class="dlg ancho">
+    <div class="dlg-cab"><h3>Comparar proyectos</h3><button class="btn-icono solo" data-cerrar><i data-i="cerrar"></i></button></div>
+    <label>Comparar este proyecto con <select id="selComparar"></select></label>
+    <div id="tablaComparar"></div>
+  </div>
+</dialog>
+
+<dialog id="dlgAtajos">
+  <div class="dlg">
+    <div class="dlg-cab"><h3>Atajos de teclado</h3><button class="btn-icono solo" data-cerrar><i data-i="cerrar"></i></button></div>
+    <table class="atajos">
+      <tr><td><kbd>S</kbd></td><td>Seleccionar · <kbd>Shift</kbd>+clic agrega · arrastra en vacío para seleccionar varios</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Muro (escribe el largo y <kbd>Enter</kbd>)</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Cuarto de 4 muros</td></tr>
+      <tr><td><kbd>P</kbd> <kbd>V</kbd> <kbd>A</kbd></td><td>Puerta · Ventana · Vano</td></tr>
+      <tr><td><kbd>N</kbd> <kbd>U</kbd></td><td>Nombre de cuarto · Mueble</td></tr>
+      <tr><td><kbd>T</kbd> <kbd>L</kbd></td><td>Terraza · Lote</td></tr>
+      <tr><td><kbd>B</kbd> <kbd>Supr</kbd></td><td>Borrar · borrar lo seleccionado</td></tr>
+      <tr><td><kbd>Flechas</kbd></td><td>Mover lo seleccionado 25 cm</td></tr>
+      <tr><td><kbd>⌘C</kbd> <kbd>⌘V</kbd> <kbd>⌘D</kbd></td><td>Copiar · Pegar · Duplicar</td></tr>
+      <tr><td><kbd>⌘A</kbd></td><td>Seleccionar todo</td></tr>
+      <tr><td><kbd>.</kbd></td><td>Rotar mueble o selección 90°</td></tr>
+      <tr><td><kbd>Espacio</kbd>+arrastrar</td><td>Mover la vista · <kbd>F</kbd> ver todo</td></tr>
+      <tr><td><kbd>⌘Z</kbd> <kbd>⌘⇧Z</kbd> <kbd>⌘S</kbd></td><td>Deshacer · Rehacer · Guardar</td></tr>
+      <tr><td><kbd>W A S D</kbd></td><td>Caminar en el recorrido 3D · <kbd>Esc</kbd> salir</td></tr>
+    </table>
+  </div>
+</dialog>
+
+<dialog id="dlgNombre">
+  <form method="dialog" class="dlg">
+    <h3 id="tituloNombre">Nombre del cuarto</h3>
+    <input id="txtNombre" list="nombresCuartos" placeholder="Sala, Cocina, Habitación…">
+    <datalist id="nombresCuartos">
+      <option>Sala</option><option>Comedor</option><option>Cocina</option><option>Habitación</option>
+      <option>Hab. Principal</option><option>Baño</option><option>Baño principal</option><option>Medio baño</option><option>Cuarto de lavado</option><option>Vestidor</option><option>Pasillo</option><option>Bodega</option><option>Estudio</option>
+    </datalist>
+    <menu><button value="cancelar">Cancelar</button><button value="ok" class="btn-primario">Poner</button></menu>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+{
+ "version": 1,
+ "nombre": "Casa 12 x 9 m (3 hab, 2 baños)",
+ "config": {
+  "altoLoseta": 0.5,
+  "gruesoLoseta": 0.05,
+  "altoMuro": 2.5,
+  "largoColumna": 3.3,
+  "altoPuerta": 2,
+  "antepecho": 1,
+  "altoVentana": 2
+ },
+ "muros": [
+  {
+   "id": "m1",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    48,
+    0
+   ],
+   "aberturas": [
+    {
+     "id": "a2",
+     "tipo": "puerta",
+     "pos": 18,
+     "ancho": 3
+    },
+    {
+     "id": "a3",
+     "tipo": "ventana",
+     "pos": 34,
+     "ancho": 6
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "a": [
+    0,
+    36
+   ],
+   "b": [
+    48,
+    36
+   ],
+   "aberturas": [
+    {
+     "id": "a5",
+     "tipo": "ventana",
+     "pos": 6,
+     "ancho": 6
+    },
+    {
+     "id": "a6",
+     "tipo": "ventana",
+     "pos": 21,
+     "ancho": 2
+    },
+    {
+     "id": "a7",
+     "tipo": "ventana",
+     "pos": 26,
+     "ancho": 8
+    },
+    {
+     "id": "a8",
+     "tipo": "puerta",
+     "pos": 34,
+     "ancho": 4
+    },
+    {
+     "id": "a9",
+     "tipo": "ventana",
+     "pos": 42,
+     "ancho": 6
+    }
+   ]
+  },
+  {
+   "id": "m10",
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    0,
+    36
+   ],
+   "aberturas": [
+    {
+     "id": "a11",
+     "tipo": "ventana",
+     "pos": 3,
+     "ancho": 6
+    },
+    {
+     "id": "a12",
+     "tipo": "ventana",
+     "pos": 15,
+     "ancho": 6
+    },
+    {
+     "id": "a13",
+     "tipo": "ventana",
+     "pos": 30,
+     "ancho": 6
+    }
+   ]
+  },
+  {
+   "id": "m14",
+   "a": [
+    48,
+    0
+   ],
+   "b": [
+    48,
+    36
+   ],
+   "aberturas": [
+    {
+     "id": "a15",
+     "tipo": "ventana",
+     "pos": 6,
+     "ancho": 6
+    },
+    {
+     "id": "a16",
+     "tipo": "puerta",
+     "pos": 30,
+     "ancho": 6
+    }
+   ]
+  },
+  {
+   "id": "m17",
+   "a": [
+    14,
+    0
+   ],
+   "b": [
+    14,
+    24
+   ],
+   "aberturas": [
+    {
+     "id": "a18",
+     "tipo": "puerta",
+     "pos": 5,
+     "ancho": 3
+    },
+    {
+     "id": "a19",
+     "tipo": "puerta",
+     "pos": 17,
+     "ancho": 3
+    }
+   ]
+  },
+  {
+   "id": "m20",
+   "a": [
+    0,
+    12
+   ],
+   "b": [
+    14,
+    12
+   ],
+   "aberturas": []
+  },
+  {
+   "id": "m21",
+   "a": [
+    0,
+    24
+   ],
+   "b": [
+    18,
+    24
+   ],
+   "aberturas": [
+    {
+     "id": "a22",
+     "tipo": "puerta",
+     "pos": 14,
+     "ancho": 4
+    }
+   ]
+  },
+  {
+   "id": "m23",
+   "a": [
+    18,
+    0
+   ],
+   "b": [
+    18,
+    36
+   ],
+   "aberturas": [
+    {
+     "id": "a24",
+     "tipo": "puerta",
+     "pos": 10,
+     "ancho": 3
+    },
+    {
+     "id": "a25",
+     "tipo": "vano",
+     "pos": 20,
+     "ancho": 4
+    },
+    {
+     "id": "a26",
+     "tipo": "puerta",
+     "pos": 26,
+     "ancho": 3
+    }
+   ]
+  },
+  {
+   "id": "m27",
+   "a": [
+    18,
+    10
+   ],
+   "b": [
+    26,
+    10
+   ],
+   "aberturas": []
+  },
+  {
+   "id": "m28",
+   "a": [
+    18,
+    20
+   ],
+   "b": [
+    26,
+    20
+   ],
+   "aberturas": []
+  },
+  {
+   "id": "m29",
+   "a": [
+    18,
+    26
+   ],
+   "b": [
+    26,
+    26
+   ],
+   "aberturas": []
+  },
+  {
+   "id": "m30",
+   "a": [
+    26,
+    0
+   ],
+   "b": [
+    26,
+    36
+   ],
+   "aberturas": [
+    {
+     "id": "a31",
+     "tipo": "puerta",
+     "pos": 0,
+     "ancho": 3
+    },
+    {
+     "id": "a32",
+     "tipo": "vano",
+     "pos": 20,
+     "ancho": 6
+    }
+   ]
+  },
+  {
+   "id": "m33",
+   "a": [
+    26,
+    12
+   ],
+   "b": [
+    34,
+    12
+   ],
+   "aberturas": []
+  }
+ ],
+ "ambientes": [
+  {
+   "id": "r34",
+   "x": 7,
+   "y": 6,
+   "nombre": "Habitación 3"
+  },
+  {
+   "id": "r35",
+   "x": 7,
+   "y": 18,
+   "nombre": "Habitación 2"
+  },
+  {
+   "id": "r36",
+   "x": 9,
+   "y": 30,
+   "nombre": "Hab. Principal"
+  },
+  {
+   "id": "r37",
+   "x": 16,
+   "y": 15,
+   "nombre": "Pasillo"
+  },
+  {
+   "id": "r38",
+   "x": 22,
+   "y": 5,
+   "nombre": "Lavandería"
+  },
+  {
+   "id": "r39",
+   "x": 22,
+   "y": 15,
+   "nombre": "Baño 1"
+  },
+  {
+   "id": "r40",
+   "x": 22,
+   "y": 31,
+   "nombre": "Baño 2"
+  },
+  {
+   "id": "r41",
+   "x": 37,
+   "y": 6,
+   "nombre": "Cocina"
+  },
+  {
+   "id": "r42",
+   "x": 37,
+   "y": 17,
+   "nombre": "Comedor"
+  },
+  {
+   "id": "r43",
+   "x": 37,
+   "y": 29,
+   "nombre": "Sala"
+  }
+ ]
+}
